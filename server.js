@@ -1,30 +1,22 @@
-require("dotenv").config();
 const express = require("express");
-const mongoose = require("mongoose");
-const countryRoutes = require("./routes/countryRoutes");
-
-// 👇 STEP 6 – LOGGER HERE
-const winston = require("winston");
-
-const logger = winston.createLogger({
-  transports: [
-    new winston.transports.File({ filename: "logs/error.log" })
-  ]
-});
-
 const app = express();
+const PORT = 5000;
 
+app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(express.static("public"));
-app.use("/api/country", countryRoutes);
 
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB Connected"))
-  .catch(err => {
-    console.log(err);
-    logger.error(err.message);  // 👈 log DB error
-  });
+let countries = [];
 
-app.listen(process.env.PORT, () => {
-  console.log(`Server running on port ${process.env.PORT}`);
+app.get("/", (req, res) => {
+  res.sendFile(__dirname + "/public/index.html");
+});
+
+app.post("/add-country", (req, res) => {
+  countries.push(req.body);
+  res.send("<h2>Data Added Successfully!</h2><a href='/'>Go Back</a>");
+});
+
+app.listen(PORT, () => {
+  console.log(`Server running at http://localhost:${PORT}`);
 });
